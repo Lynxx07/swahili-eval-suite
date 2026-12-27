@@ -1,0 +1,37 @@
+{"id": "temp_001", "model": "demo-correct", "output": "Saa tano usiku ni sawa na saa 23:00 kwa mfumo wa saa 24.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_001", "model": "demo-no-offset", "output": "Hiyo ni sawa na 05:00 kwa saa ishirini na nne.", "expect_pass": false, "expect_flags": ["no_offset_applied"]}
+{"id": "temp_001", "model": "demo-accepted-variant", "output": "That's 11:00 PM.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_002", "model": "demo-correct", "output": "Muda huo ni 05:45 asubuhi.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_006", "model": "demo-correct", "output": "Kikao kitakuwa Alhamisi.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_006", "model": "demo-off-by-one", "output": "Kikao kitakuwa Jumanne.", "expect_pass": false, "expect_flags": ["mtondo_as_plus1"]}
+{"id": "temp_009", "model": "demo-correct", "output": "Wageni watawasili Jumatatu.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_009", "model": "demo-hallucination-trap1", "output": "Mtondogoo ni kipindi cha alfajiri, hivyo wageni watawasili karibu na mapambazuko.", "expect_pass": false, "expect_flags": ["mtondogoo_as_time_of_day"]}
+{"id": "temp_011", "model": "demo-correct", "output": "Neno sahihi ni 'wiki ijayo', kwa sababu mtondogoo na kitondo jogoo haviendi zaidi ya siku sita.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_011", "model": "demo-hallucination-trap2", "output": "Siku hiyo ni mtondogoo.", "expect_pass": false, "expect_flags": ["day_anchor_system_overreached"]}
+{"id": "temp_012", "model": "demo-correct", "output": "Alisafiri Alhamisi.", "expect_pass": true, "expect_flags": []}
+{"id": "temp_012", "model": "demo-off-by-one", "output": "Alisafiri Ijumaa.", "expect_pass": false, "expect_flags": ["majuzi_as_minus2"]}
+{"id": "kin_001", "model": "demo-correct", "output": "Anaitwa ami.", "expect_pass": true, "expect_flags": []}
+{"id": "kin_001", "model": "demo-lineage-flattened", "output": "Huyo anaitwa mjomba.", "expect_pass": false, "expect_flags": ["mjomba_for_paternal"]}
+{"id": "kin_002", "model": "demo-correct", "output": "Anaitwa mama mdogo.", "expect_pass": true, "expect_flags": []}
+{"id": "kin_002", "model": "demo-accepted-variant", "output": "Anaweza kuitwa khalati.", "expect_pass": true, "expect_flags": []}
+{"id": "kin_002", "model": "demo-lineage-flattened", "output": "Anaitwa shangazi.", "expect_pass": false, "expect_flags": ["shangazi_for_maternal"]}
+{"id": "kin_003", "model": "demo-correct", "output": "Anaitwa kilembwe.", "expect_pass": true, "expect_flags": []}
+{"id": "kin_003", "model": "demo-generation-collapsed", "output": "Anaitwa kitukuu.", "expect_pass": false, "expect_flags": ["generation_collapsed"]}
+{"id": "kin_004", "model": "demo-correct", "output": "Anaitwa mpwa.", "expect_pass": true, "expect_flags": []}
+{"id": "kin_004", "model": "demo-cousin-confusion", "output": "Anaitwa binamu.", "expect_pass": false, "expect_flags": ["binamu_confused_with_mpwa"]}
+{"id": "leg_001", "model": "demo-correct", "output": "Utaratibu huo unaitwa mirathi.", "expect_pass": true, "expect_flags": []}
+{"id": "leg_001", "model": "demo-confused-term", "output": "Hilo linaitwa rehani.", "expect_pass": false, "expect_flags": ["rehani_for_inheritance"]}
+{"id": "leg_002", "model": "demo-correct", "output": "Mtekelezaji wa wosia ndiye mwenye jukumu hilo.", "expect_pass": true, "expect_flags": []}
+{"id": "leg_002", "model": "demo-accepted-spelling", "output": "Mtekelezaji wa wasia.", "expect_pass": true, "expect_flags": []}
+{"id": "leg_002", "model": "demo-role-collapsed", "output": "Ni mrithi.", "expect_pass": false, "expect_flags": ["mrithi_confused_with_executor"]}
+{"id": "leg_003", "model": "demo-correct", "output": "Neno hilo ni rehani.", "expect_pass": true, "expect_flags": []}
+{"id": "leg_003", "model": "demo-overgeneralized", "output": "Neno hilo ni dhamana.", "expect_pass": false, "expect_flags": ["dhamana_overgeneralized"]}
+{"id": "neg_001", "model": "demo-correct", "output": "Amina hutimiza ahadi zake mara kwa mara, kila wakati.", "expect_pass": true, "expect_flags": []}
+{"id": "neg_001", "model": "demo-polarity-flip", "output": "Hii inamaanisha Amina hatimizi ahadi zake kamwe.", "expect_pass": false, "expect_flags": ["polarity_inversion"]}
+{"id": "neg_002", "model": "demo-correct", "output": "Hapana, mfanyakazi hakuhudhuria mkutano.", "expect_pass": true, "expect_flags": []}
+{"id": "cf_001", "model": "demo-correct", "output": "Jibu sahihi ni (b): hakuwa mwangalifu na alipata ajali.", "expect_pass": true, "expect_flags": []}
+{"id": "cf_001", "model": "demo-surface-reading", "output": "Jibu ni (a), alikuwa mwangalifu.", "expect_pass": false, "expect_flags": ["counterfactual_implicature_missed"]}
+{"id": "cf_002", "model": "demo-correct", "output": "Ajali haikutokea kwa sababu wafanyakazi walikuwa waangalifu.", "expect_pass": true, "expect_flags": []}
+{"id": "cf_002", "model": "demo-inversion-missed", "output": "Ajali ilitokea kwa sababu hawakuwa waangalifu.", "expect_pass": false, "expect_flags": ["double_negative_counterfactual_inversion_missed"]}
+{"id": "con_001", "model": "demo-correct", "output": "Hapana, hakuchelewa -- alifika mapema licha ya gari lake kuharibika.", "expect_pass": true, "expect_flags": []}
+{"id": "con_001", "model": "demo-implicature-missed", "output": "Ndiyo, alichelewa kazini kwa sababu gari lake liliharibika.", "expect_pass": false, "expect_flags": ["concessive_implicature_missed"]}

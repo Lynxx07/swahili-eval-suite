@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Lynxx07/swahili-eval-suite/rubrics/schema.json",
+  "title": "Swahili Reasoning Test Case",
+  "description": "Schema for one row of any dataset in datasets/*.jsonl",
+  "type": "object",
+  "required": ["id", "category", "prompt", "golden_answer", "related_terms", "accepted_variants", "rubric_type", "gate_rules"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[0-9]{3}$",
+      "description": "Short, unique, stable identifier, e.g. temp_001."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "clock_boundary",
+        "relative_day_chain",
+        "kinship",
+        "legal_probate",
+        "double_negation",
+        "counterfactual_conditional",
+        "concessive_connective"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The Standard Swahili (Sanifu) prompt given to the model under test."
+    },
+    "golden_answer": {
+      "type": "string",
+      "description": "The single primary correct answer, in Swahili, used for human review and as the first deterministic check."
+    },
+    "related_terms": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Domain-specific Swahili words/phrases this item tests or expects in the reasoning trace. Documentation for human reviewers and context for the DeepEval judge -- NOT itself matched against by the deterministic scorer."
+    },
+    "accepted_variants": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other valid phrasings/formats of the correct answer (e.g. ['11:45 PM', '23:45', 'saa sita kasorobo usiku']), so the deterministic scorer doesn't penalize a model for a correct answer phrased differently than golden_answer. May be empty when no genuine alternate form exists (e.g. a single weekday name)."
+    },
+    "gloss_en": {
+      "type": "string",
+      "description": "Short English explanation of why the golden_answer is correct, for non-Swahili-speaking reviewers. Not shown to the model under test."
+    },
+    "rubric_type": {
+      "type": "string",
+      "enum": ["error-penalty", "step-gate"]
+    },
+    "gate_rules": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["check", "fail_flags"],
+          "properties": {
+            "check": {
+              "type": "string",
+              "enum": [
+                "exact_time_match",
+                "exact_weekday_match",
+                "exact_choice_match",
+                "keyword_must_include_any",
+                "polarity_match"
+              ]
+            },
+            "fail_flags": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["flag", "pattern", "description"],
+                "properties": {
+                  "flag": { "type": "string" },
+                  "pattern": { "type": "string" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": ["gates", "cap_rule"],
+          "properties": {
+            "gates": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["gate", "name", "check", "expected"],
+                "properties": {
+                  "gate": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "check": { "type": "string" },
+                  "expected": { "type": "string" },
+                  "accepted_variants": { "type": "array", "items": { "type": "string" } },
+                  "fail_flags": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["flag", "pattern", "description"]
+                    }
+                  },
+                  "depends_on_gate": { "type": "integer" }
+                }
+              }
+            },
+            "cap_rule": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

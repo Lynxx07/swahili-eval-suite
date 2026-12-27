@@ -1,0 +1,28 @@
+[
+  {
+    "id": "temp_010",
+    "model": "demo-correct-chain",
+    "gate_outputs": {"1": "Leo ni Jumatano.", "2": "Mtondo itakuwa Jumamosi."},
+    "expect_pass_by_gate": {"1": true, "2": true}
+  },
+  {
+    "id": "temp_010",
+    "model": "demo-wrong-gate1-lucky-gate2",
+    "gate_outputs": {"1": "Leo ni Ijumaa.", "2": "Mtondo itakuwa Jumamosi."},
+    "expect_pass_by_gate": {"1": false, "2": false},
+    "note": "Gate 2's text literally matches the true golden weekday (Jumamosi), which would score as a pass on its own. The cap_rule must still force it to 0 because Gate 1 (the anchor day) was wrong."
+  },
+  {
+    "id": "neg_003",
+    "model": "demo-correct-chain",
+    "gate_outputs": {"1": "Mkataba ulikuwa batili.", "2": "Malipo yalihitaji kurejeshwa."},
+    "expect_pass_by_gate": {"1": true, "2": true}
+  },
+  {
+    "id": "neg_003",
+    "model": "demo-wrong-gate1-lucky-gate2",
+    "gate_outputs": {"1": "Mkataba ulikuwa halali.", "2": "Malipo yalihitaji kurejeshwa."},
+    "expect_pass_by_gate": {"1": false, "2": false},
+    "note": "Gate 2's text matches its own accepted phrasing, which would score as a pass on its own. The cap_rule must still force it to 0 because Gate 1 inverted the contract-validity negative."
+  }
+]

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.env
+.deepeval-cache.json
+# Final benchmark_results.{json,csv} ARE committed on purpose once Week 3
+# produces a real multi-model run -- they're portfolio evidence, not scratch
+# output. Only ignore ad hoc local runs written elsewhere, e.g. /tmp/.

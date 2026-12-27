@@ -1,0 +1,30 @@
+name: Swahili Eval Suite CI
+
+# Runs the deterministic harness (evals/test_swahili_suite.py) on every push
+# and PR. evals/test_deepeval_semantic.py is intentionally NOT run here yet
+# -- it needs a judge-model API key decided on and stored as a repo secret
+# first (see that file's docstring). Add a step for it once that's settled.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  deterministic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pytest pydantic
+
+      - name: Run deterministic eval suite
+        working-directory: evals
+        run: python -m pytest test_swahili_suite.py -v
