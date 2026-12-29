@@ -71,6 +71,42 @@ def test_dataset_file_counts_match_the_plan():
         assert len(items) == count, f"{filename}: expected {count} items, found {len(items)}"
 
 
+def test_openrouter_adapters_build_correct_requests(monkeypatch):
+    """
+    scripts/run_benchmark.py can't be exercised against a live endpoint from
+    this environment, but its *request construction* -- URL, model slug,
+    auth header, message shape -- can be checked without a network call.
+    This backs up the claim in that file's module docstring.
+    """
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from run_benchmark import MODEL_CONFIGS  # noqa: E402
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-123")
+    expected_models = {
+        "llama-3.2-3b": "meta-llama/llama-3.2-3b-instruct",
+        "gemma-2-27b": "google/gemma-2-27b-it",
+        "qwen-2.5-72b": "qwen/qwen-2.5-72b-instruct",
+    }
+    for key, expected_model in expected_models.items():
+        adapter = MODEL_CONFIGS[key]
+        url, payload, headers = adapter.build_request("test prompt")
+        assert url == "https://openrouter.ai/api/v1/chat/completions"
+        assert payload["model"] == expected_model
+        assert payload["messages"] == [{"role": "user", "content": "test prompt"}]
+        assert headers["Authorization"] == "Bearer test-key-123"
+
+
+def test_openrouter_adapter_fails_loudly_without_a_key(monkeypatch):
+    """A missing API key should raise clearly, not send an unauthenticated
+    request or silently return an empty string."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from run_benchmark import MODEL_CONFIGS  # noqa: E402
+
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
+        MODEL_CONFIGS["qwen-2.5-72b"].build_request("test prompt")
+
+
 def test_no_fail_flag_matches_its_own_items_correct_answer():
     """
     Regression guard for the exact bug class caught during review: a

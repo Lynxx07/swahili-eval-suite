@@ -58,13 +58,24 @@ cd evals && python -m pytest test_swahili_suite.py -v
 # wrong), to see the run/export/report pipeline end-to-end:
 python scripts/run_benchmark.py --models mock-correct,mock-with-errors
 
-# Once real models are wired up in scripts/run_benchmark.py's
-# MODEL_CONFIGS (Week 3):
-python scripts/run_benchmark.py --models <your-model-keys>
+# The real multi-model run (Day 11): Llama 3.2, Gemma 2, and Qwen 2.5,
+# all via OpenRouter (https://openrouter.ai) on one API key. Sign up,
+# create a key, add a few dollars of credit, then:
+export OPENROUTER_API_KEY=sk-or-...
+python scripts/run_benchmark.py --models llama-3.2-3b,gemma-2-27b,qwen-2.5-72b
 ```
 
 `run_benchmark.py` writes `reports/benchmark_results.json` and `.csv`, and
-prints a pass-rate summary by category.
+prints a pass-rate summary by category. The OpenRouter model slugs in
+`MODEL_CONFIGS` were correct at the time of writing but provider slugs do
+get renamed/deprecated -- if a run 404s, check the current slug at
+https://openrouter.ai/models and update `scripts/run_benchmark.py`. This
+repo's own sandbox couldn't reach openrouter.ai to run it live, so only
+the request-construction logic is unit-tested (see
+`test_openrouter_adapters_build_correct_requests` in
+`evals/test_swahili_suite.py`) -- run an actual pass yourself and spot-check
+the first few rows of `reports/benchmark_results.csv` before trusting a
+full run.
 
 The DeepEval GEval tests in `test_swahili_suite.py` (counterfactual/negation
 polarity, and formal legal register) need `pip install deepeval` plus a
@@ -112,10 +123,13 @@ if you're reviewing or extending the dataset:
   overrides an otherwise-passing gate. GitHub Actions CI runs this suite on
   every push. The DeepEval GEval layer is scaffolded (polarity + formal
   register metrics) but not yet run against a real judge model.
-- **Week 3 (benchmark + report):** not yet started -- `run_benchmark.py`'s
-  `MODEL_CONFIGS` needs 2-3 real models added, then a real multi-model run
-  feeds `reports/benchmark_results.md` and the scorecard table in this
-  README.
+- **Week 3 (benchmark + report):** in progress -- `run_benchmark.py`'s
+  `MODEL_CONFIGS` now has 3 real models (Llama 3.2, Gemma 2, Qwen 2.5 via
+  OpenRouter), with their request-construction logic unit-tested, but no
+  live run has been executed yet (this repo was built in a sandbox with no
+  route to openrouter.ai). Next: run it for real with an
+  `OPENROUTER_API_KEY`, then fill in `reports/benchmark_results.md` and the
+  scorecard table in this README from the actual results.
 
 ## License
 

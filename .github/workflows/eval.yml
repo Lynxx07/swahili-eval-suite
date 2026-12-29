@@ -1,9 +1,11 @@
 name: Swahili Eval Suite CI
 
-# Runs the deterministic harness (evals/test_swahili_suite.py) on every push
-# and PR. evals/test_deepeval_semantic.py is intentionally NOT run here yet
-# -- it needs a judge-model API key decided on and stored as a repo secret
-# first (see that file's docstring). Add a step for it once that's settled.
+# Runs evals/test_swahili_suite.py on every push and PR. That file holds
+# both the deterministic tests (always run) and the DeepEval GEval tests,
+# which self-skip here since no judge-model API key is installed as a
+# secret -- see that file's module docstring. Add `deepeval` to the
+# install step and the key as a secret once that's decided, and these
+# tests will start running for real with no other change needed.
 
 on:
   push:

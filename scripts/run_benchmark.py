@@ -8,7 +8,8 @@ CSV/JSON report to reports/.
 
 Usage:
     python scripts/run_benchmark.py --models mock-correct,mock-with-errors
-    python scripts/run_benchmark.py --models qwen2.5-72b --out reports/
+    export OPENROUTER_API_KEY=sk-or-...
+    python scripts/run_benchmark.py --models llama-3.2-3b,gemma-2-27b,qwen-2.5-72b
 
 Model adapters are pluggable:
   - MockAdapter: returns the golden_answer verbatim, or (with
@@ -18,14 +19,22 @@ Model adapters are pluggable:
     failure-mode-flag detection is already verified against hand-written
     fixtures in evals/test_swahili_suite.py.
   - OpenAICompatibleAdapter: calls any OpenAI-chat-completions-compatible
-    HTTP endpoint (OpenAI, Groq, Together, a local Ollama server with its
-    OpenAI-compatible shim, etc.) via an env-var-configured API key.
+    HTTP endpoint (OpenRouter, OpenAI, Groq, Together, a local Ollama
+    server with its OpenAI-compatible shim, etc.) via an env-var-configured
+    API key.
 
-Which 2-3 real models to benchmark (Llama 3.2 / Gemma 2 / Qwen 2.5 / a
-frontier API model, per the project plan) is a Day 11 decision -- add real
-OpenAICompatibleAdapter entries to MODEL_CONFIGS below once chosen, then
-point --models at their keys. This file has NOT been run against a real
-API endpoint; only the MockAdapter path has been verified.
+Day 11's "2-3 accessible models" are wired up below via OpenRouter, which
+fronts Llama/Gemma/Qwen behind a single OpenAI-compatible API and one key
+(OPENROUTER_API_KEY), confirmed against OpenRouter's own API docs
+(base URL, auth header, and request/response shape) and cross-referenced
+model slugs. This file has NOT been run against a live endpoint from this
+environment -- the sandbox this was built in can't reach openrouter.ai, so
+only the MockAdapter path and the OpenAICompatibleAdapter's *request
+construction* (see evals' adapter tests) have been verified. Run it
+yourself with a real key (locally, or in CI with the key as a secret) and
+check the first few rows before trusting a full run -- model slugs do get
+renamed/deprecated on OpenRouter's end, so if a model key 404s, check
+https://openrouter.ai/models for the current slug.
 """
 
 from __future__ import annotations
@@ -75,39 +84,63 @@ class MockAdapter(ModelAdapter):
 class OpenAICompatibleAdapter(ModelAdapter):
     """Calls any OpenAI-chat-completions-compatible HTTP endpoint."""
 
-    def __init__(self, name: str, base_url: str, api_key_env: str, model: str):
+    def __init__(self, name: str, base_url: str, api_key_env: str, model: str, extra_headers: Dict[str, str] = None):
         self.name = name
         self.base_url = base_url
         self.api_key_env = api_key_env
         self.model = model
+        self.extra_headers = extra_headers or {}
+
+    def build_request(self, prompt: str):
+        """Split out from generate() so the request shape can be unit-tested
+        without a network call -- see evals/test_swahili_suite.py."""
+        api_key = os.environ.get(self.api_key_env, "")
+        if not api_key:
+            raise RuntimeError(f"Set ${self.api_key_env} before benchmarking '{self.name}'")
+        url = f"{self.base_url}/chat/completions"
+        payload = {"model": self.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", **self.extra_headers}
+        return url, payload, headers
 
     def generate(self, prompt: str) -> str:
         import urllib.request
 
-        api_key = os.environ.get(self.api_key_env, "")
-        if not api_key:
-            raise RuntimeError(f"Set ${self.api_key_env} before benchmarking '{self.name}'")
-        payload = json.dumps(
-            {"model": self.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}
-        ).encode()
-        req = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=payload,
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
-        )
+        url, payload, headers = self.build_request(prompt)
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
         with urllib.request.urlopen(req, timeout=60) as resp:
             data = json.loads(resp.read())
         return data["choices"][0]["message"]["content"]
 
 
-# Add real models here once Day 11 picks them. Each key is what --models expects.
+# Day 11: OpenRouter fronts Llama/Gemma/Qwen behind one OpenAI-compatible
+# API and one key (https://openrouter.ai/docs/api/reference, confirmed:
+# base URL https://openrouter.ai/api/v1, Authorization: Bearer <key>,
+# response schema normalized to the OpenAI Chat API). Model slugs below
+# are cross-referenced from OpenRouter's own model catalogue as surfaced
+# in third-party tooling; verify against https://openrouter.ai/models if
+# a key 404s, since providers do rename/deprecate slugs over time.
+_OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+_OPENROUTER_HEADERS = {
+    # Optional per OpenRouter's docs, but good practice for attribution/rankings.
+    "HTTP-Referer": "https://github.com/Lynxx07/swahili-eval-suite",
+    "X-Title": "swahili-eval-suite",
+}
+
 MODEL_CONFIGS: Dict[str, ModelAdapter] = {
     "mock-correct": MockAdapter("mock-correct", inject_errors=False),
     "mock-with-errors": MockAdapter("mock-with-errors", inject_errors=True),
-    # "qwen2.5-72b": OpenAICompatibleAdapter(
-    #     name="qwen2.5-72b", base_url="https://api.together.xyz/v1",
-    #     api_key_env="TOGETHER_API_KEY", model="Qwen/Qwen2.5-72B-Instruct-Turbo",
-    # ),
+    "llama-3.2-3b": OpenAICompatibleAdapter(
+        name="llama-3.2-3b", base_url=_OPENROUTER_BASE, api_key_env="OPENROUTER_API_KEY",
+        model="meta-llama/llama-3.2-3b-instruct", extra_headers=_OPENROUTER_HEADERS,
+    ),
+    "gemma-2-27b": OpenAICompatibleAdapter(
+        name="gemma-2-27b", base_url=_OPENROUTER_BASE, api_key_env="OPENROUTER_API_KEY",
+        model="google/gemma-2-27b-it", extra_headers=_OPENROUTER_HEADERS,
+    ),
+    "qwen-2.5-72b": OpenAICompatibleAdapter(
+        name="qwen-2.5-72b", base_url=_OPENROUTER_BASE, api_key_env="OPENROUTER_API_KEY",
+        model="qwen/qwen-2.5-72b-instruct", extra_headers=_OPENROUTER_HEADERS,
+    ),
 }
 
 
